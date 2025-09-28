@@ -214,7 +214,23 @@ public:
 
     }
 
+    static string  EncryptPassword( string Password, int EncryptionKey = 2) {
 
+        for (int i = 0; i < Password.length(); i++)
+        {
+            Password[i] = char((int)Password[i] + EncryptionKey);
+        }
+
+        return Password;
+    }
+    static string DecryptPassword( string Password,int EncryptionKey = 2) {
+
+        for (int i = 0; i < Password.length(); i++)
+        {
+            Password[i] = char((int)Password[i] - EncryptionKey);
+        }
+        return Password;
+    }
     static string NumberToText(int Number)
     {
 

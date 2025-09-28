@@ -5,57 +5,65 @@
 #include "clsInputValidate.h"
 #include "clsBankClient.h"
 #include "clsPerson.h"
-class clsAddNewClientScreen:protected clsScreen
+
+class clsAddNewClientScreen :protected clsScreen
 {
 private:
-   static void _ReadClientInfo(clsBankClient& Client) {
+    static void _ReadClientInfo(clsBankClient& Client) {
 
-        cout << "\nClient Card:";
-        cout << "\n___________________";
-        Client.AccountNumber();
-        cout << "\nFirstName   : ";
+        cout << "\n\033[1;36mClient Card:\033[0m"; // Cyan
+        cout << "\n\033[0;37m___________________\033[0m"; // Grey
+
+        Client.AccountNumber(); // just to call the getter, not needed
+
+        cout << "\n\033[1;97mFirstName   : \033[0m";
         Client.FirstName = clsInputValidate::ReadString();
-        cout << "\nLastName    : ";
+
+        cout << "\n\033[1;97mLastName    : \033[0m";
         Client.LastName = clsInputValidate::ReadString();
-        cout << "\nEmail       : ";
+
+        cout << "\n\033[1;97mEmail       : \033[0m";
         Client.Email = clsInputValidate::ReadString();
-        cout << "\nPhone       : ";
+
+        cout << "\n\033[1;97mPhone       : \033[0m";
         Client.Phone = clsInputValidate::ReadString();
-        cout << "\nPassword    : ";
+
+        cout << "\n\033[1;97mPassword    : \033[0m";
         Client.PinCode = clsInputValidate::ReadString();
-        cout << "\nBalance     : ";
+
+        cout << "\n\033[1;97mBalance     : \033[0m";
         Client.AccountBalance = clsInputValidate::ReadFloatNumber();
-        cout << "\n___________________\n";
+
+        cout << "\n\033[0;37m___________________\033[0m\n";
     }
-   static void _PrintClient(clsBankClient Client)
+
+    static void _PrintClient(clsBankClient Client)
     {
-        cout << "\nClient Card:";
-        cout << "\n___________________";
-        cout << "\nFirstName   : " << Client.FirstName;
-        cout << "\nLastName    : " << Client.LastName;
-        cout << "\nFull Name   : " << Client.FullName();
-        cout << "\nEmail       : " << Client.Email;
-        cout << "\nPhone       : " << Client.Phone;
-        cout << "\nAcc. Number : " << Client.AccountNumber();
-        cout << "\nPassword    : " << Client.PinCode;
-        cout << "\nBalance     : " << Client.AccountBalance;
-        cout << "\n___________________\n";
-
+        cout << "\n\033[1;36mClient Card:\033[0m"; // Cyan
+        cout << "\n\033[0;37m___________________\033[0m";
+        cout << "\n\033[1;97mFirstName   : \033[0m" << Client.FirstName;
+        cout << "\n\033[1;97mLastName    : \033[0m" << Client.LastName;
+        cout << "\n\033[1;97mFull Name   : \033[0m" << Client.FullName();
+        cout << "\n\033[1;97mEmail       : \033[0m" << Client.Email;
+        cout << "\n\033[1;97mPhone       : \033[0m" << Client.Phone;
+        cout << "\n\033[1;97mAcc. Number : \033[0m" << Client.AccountNumber();
+        cout << "\n\033[1;97mPassword    : \033[0m" << Client.PinCode;
+        cout << "\n\033[1;97mBalance     : \033[0m" << Client.AccountBalance;
+        cout << "\n\033[0;37m___________________\033[0m\n";
     }
-public:
-    static  void AddClient() {
-        if (!CheckAccessRight(clsUser::enPermissions::pAddNewClient))
-        {
-            return;
-        }
 
-        _DrawScreenHeader("\t Add New Client Screen  ");
-         
-        cout << "\nRead Account Number : ";
+public:
+    static void AddClient() {
+        if (!CheckAccessRight(clsUser::enPermissions::pAddNewClient))
+            return;
+
+        _DrawScreenHeader("\033[1;36m\t Add New Client Screen \033[0m"); // Cyan header
+
+        cout << "\n\033[1;97mRead Account Number : \033[0m";
         string AccountNumber = clsInputValidate::ReadString();
 
         while (clsBankClient::IsClientExist(AccountNumber)) {
-           cout << "\nAccount Number Is Already Used, Choose another one: ";
+            cout << "\n\033[1;31mAccount Number Is Already Used, choose another one:\033[0m "; // Red warning
             AccountNumber = clsInputValidate::ReadString();
         }
 
@@ -63,22 +71,21 @@ public:
 
         _ReadClientInfo(newClinet);
 
-        clsBankClient::enSaveResult SaveResult;
-        SaveResult = newClinet.Save();
+        clsBankClient::enSaveResult SaveResult = newClinet.Save();
 
         switch (SaveResult) {
         case clsBankClient::enSaveResult::svSucceeded:
-            cout << "\nAccount Add Successfully :-)\n";
+            cout << "\n\033[1;92mAccount Added Successfully :-)\033[0m\n"; // Green success
             _PrintClient(newClinet);
             break;
+
         case clsBankClient::enSaveResult::svFaildEmptyObject:
-            cout << "\nError account was not saved because it's Empty";
+            cout << "\n\033[1;31mError: account was not saved because it's Empty\033[0m\n";
             break;
+
         case clsBankClient::enSaveResult::svFaildAccountNumberExist:
-            cout << "\nError account was not saved because it's Account Number Exist";
+            cout << "\n\033[1;31mError: account was not saved because Account Number already exists\033[0m\n";
             break;
-
-
         }
     }
 };

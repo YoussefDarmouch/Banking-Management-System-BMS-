@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <iostream>
 #include <iomanip>
 #include "clsScreen.h"
@@ -89,29 +89,30 @@ private:
 		}
 	}
 public:
-	static void ShowManageUsersMenue(){
+	static void ShowManageUsersMenue() {
 		if (!CheckAccessRight(clsUser::enPermissions::pManageUsers))
 		{
 			return;
 		}
 		system("cls");
-		system("color 1E");
-		_DrawScreenHeader("\t Manage Users Screen");
 
-		cout << setw(37) << left << "" << "===========================================\n";
-		cout << setw(37) << left << "" << "\t\t  Manage Users Menue\n";
-		cout << setw(37) << left << "" << "===========================================\n";
-		cout << setw(37) << left << "" << "\t[1] List Users.\n";
-		cout << setw(37) << left << "" << "\t[2] Add New User.\n";
-		cout << setw(37) << left << "" << "\t[3] Delete User.\n";
-		cout << setw(37) << left << "" << "\t[4] Update User.\n";
-		cout << setw(37) << left << "" << "\t[5] Find User.\n";
-		cout << setw(37) << left << "" << "\t[6] Main Menue.\n";
-		cout << setw(37) << left << "" << "===========================================\n";
+		_DrawScreenHeader("\033[1;36m\t Manage Users Screen\033[0m");
+
+		cout << setw(37) << left << "" << "\033[0;90m===========================================\033[0m\n";
+		cout << setw(37) << left << "" << "\033[1;36m\t\t  Manage Users Menue\033[0m\n";
+		cout << setw(37) << left << "" << "\033[0;90m===========================================\033[0m\n";
+		cout << setw(37) << left << "" << "\033[1;33m\t[1] List Users.\033[0m\n";
+		cout << setw(37) << left << "" << "\033[1;33m\t[2] Add New User.\033[0m\n";
+		cout << setw(37) << left << "" << "\033[1;33m\t[3] Delete User.\033[0m\n";
+		cout << setw(37) << left << "" << "\033[1;33m\t[4] Update User.\033[0m\n";
+		cout << setw(37) << left << "" << "\033[1;33m\t[5] Find User.\033[0m\n";
+		cout << setw(37) << left << "" << "\033[1;33m\t[6] Main Menue.\033[0m\n";
+		cout << setw(37) << left << "" << "\033[0;90m===========================================\033[0m\n";
+		cout << "\033[0;90m";
 
 		_PerformManageUsersMenueOption((enManageUsersMenueOptions)ReadManageUsersMenueOption());
 	}
-	
+
 
 };
 

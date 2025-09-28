@@ -3,6 +3,8 @@
 #include <string>
 #include "clsPerson.h"
 #include "clsString.h"
+#include "clsDate.h"
+#include "clsUtil.h"
 #include <vector>
 #include <fstream>
 
@@ -16,6 +18,9 @@ private:
     string _UserName;
     string _Password;
     int _Permissions;
+    //
+    struct stLoginRegisterRecord;
+   
 
     bool _MarkedForDelete = false;
 
@@ -25,8 +30,18 @@ private:
         vUserData = clsString::Split(Line, Seperator);
 
         return clsUser(enMode::UpdateMode, vUserData[0], vUserData[1], vUserData[2],
-            vUserData[3], vUserData[4], vUserData[5], stoi(vUserData[6]));
+            vUserData[3], vUserData[4], clsUtil::DecryptPassword(vUserData[5]), stoi(vUserData[6]));
 
+    }
+   
+    static stLoginRegisterRecord _ConvertLinetoUserRegisterObject(string Line, string Seperator = "#//#") {
+        vector<string> vUserData = clsString::Split(Line, Seperator);
+       stLoginRegisterRecord RegisterRecord;
+      RegisterRecord._Data = vUserData[0];
+      RegisterRecord._Username = vUserData[1];
+      RegisterRecord._Password = clsUtil::DecryptPassword(vUserData[2]);
+      RegisterRecord._Permissions = stoi(vUserData[3]);
+      return RegisterRecord;
     }
 
     static string _ConverUserObjectToLine(clsUser User, string Seperator = "#//#")
@@ -38,15 +53,28 @@ private:
         UserRecord += User.Email + Seperator;
         UserRecord += User.Phone + Seperator;
         UserRecord += User.UserName + Seperator;
-        UserRecord += User.Password + Seperator;
+        UserRecord += clsUtil::EncryptPassword(User.Password )+ Seperator;
         UserRecord += to_string(User.Permissions);
 
         return UserRecord;
 
     }
 
-    static  vector <clsUser> _LoadUsersDataFromFile()
+     string _PrepareLogInRecord( string Seperator = "#//#")
     {
+
+        string LoginRecord = "";
+        LoginRecord += clsDate::GetSystemDateTimeString() + Seperator;
+        LoginRecord += UserName + Seperator;
+        LoginRecord += clsUtil::EncryptPassword(Password) + Seperator;
+        LoginRecord += to_string(Permissions);
+
+        return LoginRecord;
+
+    }
+
+    static  vector <clsUser> _LoadUsersDataFromFile()
+     {
 
         vector <clsUser> vUsers;
 
@@ -75,6 +103,36 @@ private:
 
     }
 
+    static  vector <stLoginRegisterRecord> _LoadRegisterUsersDataFromFile()
+    {
+        vector <stLoginRegisterRecord> vLoginRegisterRecord;
+
+        fstream MyFile;
+        MyFile.open("Register.txt", ios::in);//read Mode
+
+        if (MyFile.is_open())
+        {
+
+            string Line;
+
+            stLoginRegisterRecord UserRegister;
+
+            while (getline(MyFile, Line))
+            {
+
+                 UserRegister = _ConvertLinetoUserRegisterObject(Line);
+
+                vLoginRegisterRecord.push_back(UserRegister);
+            }
+
+            MyFile.close();
+
+        }
+
+        return vLoginRegisterRecord;
+
+    }
+  
     static void _SaveUsersDataToFile(vector <clsUser> vUsers)
     {
 
@@ -150,7 +208,12 @@ private:
     }
 
 public:
-
+    struct stLoginRegisterRecord {
+        string _Username;
+        string _Password;
+        int _Permissions;
+        string _Data;
+    };
     clsUser(enMode Mode, string FirstName, string LastName,
         string Email, string Phone, string UserName, string Password,
         int Permissions) :
@@ -162,6 +225,8 @@ public:
         _Password = Password;
         _Permissions = Permissions;
     }
+
+  
 
     bool IsEmpty()
     {
@@ -184,7 +249,11 @@ public:
     }
 
     __declspec(property(get = GetUserName, put = SetUserName)) string UserName;
+    //
+ 
 
+    __declspec(property(get = GetUserTime, put = SetUserTime)) string Time;
+    //
     void SetPassword(string Password)
     {
         _Password = Password;
@@ -341,11 +410,13 @@ public:
     {
         return _LoadUsersDataFromFile();
     }
+  
     enum enPermissions {
         eAll = -1, pListClients = 1, pAddNewClient = 2, pDeleteClient = 4,
         pUpdateClients = 8, pFindClient = 16, pTranactions = 32,
-        pManageUsers = 64
+        pManageUsers = 64,pListRegisterUser
     };
+
     bool CheckAccessPermission(enPermissions Permissions) {
         if ( this->Permissions == enPermissions::eAll)
         {
@@ -353,7 +424,27 @@ public:
         }
         return ((Permissions & this->Permissions) == Permissions) ;
      
+    } 
+   
+    void RegisterLogins()
+    {
+        string stDataLine = _PrepareLogInRecord();
+        fstream MyFile;
+        MyFile.open("Register.txt", ios::out | ios::app);
+
+        if (MyFile.is_open())
+        {
+
+            MyFile << stDataLine << endl;
+
+            MyFile.close();
+        }
     }
+    static vector <stLoginRegisterRecord> GetRegisterUserList()
+    {
+        return _LoadRegisterUsersDataFromFile();
+    }
+   
   
 
 };

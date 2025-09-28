@@ -2,16 +2,14 @@
 #include <iostream>
 #include <string>
 #include"clsScreen.h"
-
-#include "clsDate.h"
 #include "clsInputValidate.h"
 #include "clsUser.h"
 #include "clsPerson.h"
 #include <iomanip>
-class clsUserScreenList:protected clsScreen
+class clsUserScreenList :protected clsScreen
 {
 private:
-    static void PrintClientRecordLine(clsUser User)
+    static void PrintUserRecordLine(clsUser User)
     {
 
         cout << setw(8) << left << "" << "| " << setw(15) << left << User.UserName;
@@ -35,27 +33,27 @@ public:
             << "\n\t_______________________________________________________"
             << "_____________________________________________\n" << endl;
 
-        // 2 - العناوين (Headers)
+      
         cout << setw(8) << left << "" << "| " << left << setw(15) << "User Name";
         cout << "| " << left << setw(20) << "Client Name";
         cout << "| " << left << setw(12) << "Phone";
         cout << "| " << left << setw(20) << "Email";
         cout << "| " << left << setw(10) << "Password";
-        cout << "| " << left << setw(10) << "Permissions"; 
+        cout << "| " << left << setw(10) << "Permissions";
 
-       
+
         cout << setw(8) << left << ""
             << "\n\t_______________________________________________________"
             << "_____________________________________________\n" << endl;
 
         if (vUser.size() == 0)
-            cout << "\t\t\t\tNo Clients Available In the System!";
+            cout << "\t\t\t\tNo User Available In the System!";
         else
 
-            for (clsUser &user : vUser)
+            for (clsUser& user : vUser)
             {
 
-                PrintClientRecordLine(user);
+                PrintUserRecordLine(user);
                 cout << endl;
             }
 

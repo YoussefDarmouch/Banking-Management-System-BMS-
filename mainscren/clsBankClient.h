@@ -3,6 +3,7 @@
 #include <string>
 #include "clsPerson.h"
 #include "clsString.h"
+#include "Global.h"
 #include "clsUtil.h"
 #include <vector>
 #include <fstream>
@@ -18,9 +19,24 @@ private:
     string _PinCode;
     float _AccountBalance;
     bool _MarkClient = false;
+    struct stTranferlog;
     static clsBankClient _ConvertLinetoClientObject(string Line, string Seperator = "#//#") {
         vector<string>Vclient = clsString::Split(Line, Seperator);
         return clsBankClient(enMode::UpdateMode, Vclient[0], Vclient[1], Vclient[2], Vclient[3], Vclient[4], Vclient[5], stod(Vclient[6]));
+    }
+    static stTranferlog  _ConvertLinetoTransferLogRecord(string Line, string Seperator = "#//#") {
+
+         vector<string> vTransferLog = clsString::Split(Line, Seperator);
+         stTranferlog TransferLog;
+         TransferLog.Date = vTransferLog[0];
+         TransferLog.S_AccountNumber = vTransferLog[1];
+         TransferLog.D_AccountNumber = vTransferLog[2];
+         TransferLog.Amount = stod(vTransferLog[3]);
+         TransferLog.S_AccountBalance = stod(vTransferLog[4]);
+         TransferLog.D_AccountBalance = stod(vTransferLog[5]);
+         TransferLog.UserNmae = vTransferLog[6];
+         return TransferLog;
+
     }
     static string _ConverClientObjecttoLine(clsBankClient clinet, string Seperator = "#//#") {
         string ClientRecordLine = "";
@@ -33,7 +49,51 @@ private:
         ClientRecordLine += to_string(clinet._AccountBalance);
         return ClientRecordLine;
     }
-    static vector<clsBankClient>_LoadClientDataFromFile() {
+    static vector<stTranferlog>_LoadTransferLogDataFromFile() {
+        vector<stTranferlog>vTransferLine;
+       
+        fstream Myfile;
+        Myfile.open("transferlog.txt", ios::in);
+        if (Myfile.is_open())
+        {
+            string line;
+            stTranferlog TransferLine;
+            while (getline(Myfile,line)) {
+                TransferLine = _ConvertLinetoTransferLogRecord(line);
+                vTransferLine.push_back(TransferLine);
+            }
+            Myfile.close();
+        }
+        return vTransferLine;
+    }
+    string _PrepareTransferRecord(clsBankClient& DestinationClient, double Amount, string Seperator = "#//#")
+    {
+      
+        string TransferLogEntry = "";
+        TransferLogEntry += clsDate::GetSystemDateTimeString() + Seperator;
+        TransferLogEntry += _AccountNumber + Seperator;
+        TransferLogEntry += DestinationClient._AccountNumber + Seperator;
+        TransferLogEntry += to_string(Amount) + Seperator;
+        TransferLogEntry += to_string(_AccountBalance) + Seperator;
+        TransferLogEntry += to_string(DestinationClient._AccountBalance) + Seperator;
+        TransferLogEntry += CurrentUser.UserName;
+
+
+
+        return TransferLogEntry;
+
+    }
+    void _RegisterTransferLog(clsBankClient& DestinationClient, double Amount) {
+        string DataTarnsferLog = _PrepareTransferRecord(DestinationClient, Amount);
+        fstream Myfile;
+        Myfile.open("transferlog.txt", ios::out | ios::app);
+        if (Myfile.is_open())
+        {
+            Myfile << DataTarnsferLog << endl;
+        }
+        Myfile.close();
+
+    }    static vector<clsBankClient>_LoadClientDataFromFile() {
         vector<clsBankClient>Vclient;
         fstream Myfile;
         Myfile.open("Clients.txt", ios::in);
@@ -113,6 +173,7 @@ private:
 
 public:
 
+ 
 
     clsBankClient(enMode Mode, string FirstName, string LastName,
         string Email, string Phone, string AccountNumber, string PinCode,
@@ -260,6 +321,9 @@ public:
     static vector<clsBankClient>GetClientsList() {
         return _LoadClientDataFromFile();
     }
+    static vector<stTranferlog>GetTransferLogList() {
+        return _LoadTransferLogDataFromFile();
+    }
      void Deposit(double Amount) {
         _AccountBalance += Amount;
         Save();
@@ -275,7 +339,7 @@ public:
             
          }
      }
-    static double GetTotalBalnce() {
+     static double GetTotalBalnce() {
         double TotalBalance = 0;
         vector <clsBankClient> vClients = clsBankClient::GetClientsList();
         for (clsBankClient& Client : vClients)
@@ -286,5 +350,36 @@ public:
         return TotalBalance;
 
     }
-   
+     bool Transfer(double Amount,clsBankClient& DestinationClient) {
+        //check Account Numbeer
+        if ( _AccountNumber==DestinationClient._AccountNumber)
+        {
+            return false;
+        }
+        //check Amount 
+        if (Amount>AccountBalance)
+        {
+            return false;
+        }
+        // withdraw amount when source
+        Withdraw(Amount);
+        // trasfer  amount
+        DestinationClient.Deposit(Amount);
+        //register  tranfer 
+        _RegisterTransferLog(DestinationClient, Amount);
+
+        return true;
+    }
+     struct stTranferlog {
+        string Date;
+        string UserNmae;
+        string S_AccountNumber;
+        string D_AccountNumber;
+        double S_AccountBalance;
+        double D_AccountBalance;
+        double Amount;
+
+
+    };
+    
 };

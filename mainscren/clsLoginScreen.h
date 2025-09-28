@@ -2,6 +2,7 @@
 #include <iostream>
 #include "clsScreen.h"
 #include "clsUser.h"
+#include "clsUtil.h"
 #include "Global.h"
 #include "clsMainScreen.h"
 using namespace std;
@@ -9,34 +10,50 @@ using namespace std;
 class clsLoginScreen:protected clsScreen
 {
 private:
-	static void _Login() {
+	static bool _Login() {
 		string Username, Password;
 		bool LoginFaild = false;
+		int FailedAttempts = 0;
 		do
 		{
 			
-			if (LoginFaild)
-			{
+				if (LoginFaild)
+				{
+					FailedAttempts++;
+					cout << "\033[1;31m\nInvalid Username/Password\033[0m" << endl;
+					cout << "\033[1;33m\nYou have " << 3 - FailedAttempts << " Trial(s) to login\033[0m" << endl;
+				}
+				if (FailedAttempts == 3)
+				{
+					cout << "\033[0;31m\n\nYou are Locked after 3 failed trials. Program will exit.\033[0m" << endl;
+					return false;
+					
+				}
+				cout << "\033[1;36m\nEnter User Name: \033[0m";
+				cin >> Username;
+
+				cout << "\033[1;36m\nEnter Password: \033[0m";
+				cin >> Password;
 				
-				cout << "Invalid Username/Password" << endl;
-			}
-			cout << "Enter User Name :" << endl;
-			cin >> Username;
+				CurrentUser = clsUser::Find(Username, Password);
+				LoginFaild = CurrentUser.IsEmpty();
+				
+			
 
-			cout << "Enter Password " << endl;
-			cin >> Password;
-			CurrentUser = clsUser::Find(Username, Password);
-			LoginFaild = CurrentUser.IsEmpty();
-
-		} while (LoginFaild);
+		} while (LoginFaild&&FailedAttempts<3);
+		
+		CurrentUser.RegisterLogins();
 		clsMainScreen::ShowMainMenu();
+		
+		return true;
 	}
 public :
-	static void ShowLoginScreen() {
+	static bool ShowLoginScreen() {
 			system("cls");
-			system("color 1E");
+			
 			_DrawScreenHeader("\t\tLogin Screen ");
-			_Login();
+			return _Login();
+			
 	    }
 };
 
